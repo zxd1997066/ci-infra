@@ -59,6 +59,7 @@ def test_intel_k8s_step_uses_workspace_image_and_per_gpu_resources(
     }
 
     container = pod_spec["containers"][0]
+    assert container["securityContext"]["capabilities"]["add"] == ["SYS_PTRACE"]
     assert (
         container["image"]
         == "example.com/vllm/vllm-ci-test-repo:$BUILDKITE_COMMIT-xpu"

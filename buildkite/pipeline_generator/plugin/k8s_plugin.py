@@ -319,6 +319,9 @@ intel_gpu_k8s_plugin_template = {
             "containers": [
                 {
                     "image": "",
+                    "securityContext": {
+                        "capabilities": {"add": ["SYS_PTRACE"]},
+                    },
                     "env": [
                         {"name": "VLLM_USAGE_SOURCE", "value": "ci-test"},
                         {"name": "VLLM_TEST_DEVICE", "value": "xpu"},
