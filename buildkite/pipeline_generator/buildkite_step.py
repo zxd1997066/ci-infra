@@ -1078,7 +1078,19 @@ def _kernrec_finish_command() -> str:
 
 
 def _get_setup_commands(step: Step, setup_profile: SetupProfile) -> List[str]:
-    if step.label.startswith(":docker:") or step.no_plugin or setup_profile == "none":
+    if step.label.startswith(":docker:") or step.no_plugin:
+        return []
+
+    if setup_profile == "none":
+        if step.device == DeviceType.INTEL_GPU_K8S and not (
+            step.num_nodes and step.num_nodes >= 2
+        ):
+            return [
+                'echo "--- :intel: XPU device discovery"',
+                'if command -v xpu-smi >/dev/null 2>&1; then '
+                'xpu-smi discovery || echo "WARNING: xpu-smi discovery failed" >&2; '
+                'else echo "WARNING: xpu-smi is not installed" >&2; fi',
+            ]
         return []
 
     if setup_profile == "nvidia":
