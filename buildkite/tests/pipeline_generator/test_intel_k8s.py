@@ -68,6 +68,7 @@ def test_intel_k8s_step_uses_workspace_image_and_per_gpu_resources(
     assert "cd tests" in step.commands
     env = {entry["name"]: entry for entry in container["env"]}
     assert "PYTHONPATH" not in env
+    assert "VLLM_DISABLE_COMPILE_CACHE" not in env
     assert env["HF_TOKEN"]["valueFrom"]["secretKeyRef"] == {
         "name": "hf-token-secret",
         "key": "token",
