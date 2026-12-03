@@ -321,7 +321,6 @@ intel_gpu_k8s_plugin_template = {
                     "env": [
                         {"name": "VLLM_USAGE_SOURCE", "value": "ci-test"},
                         {"name": "VLLM_TEST_DEVICE", "value": "xpu"},
-                        {"name": "VLLM_DISABLE_COMPILE_CACHE", "value": "1"},
                         {"name": "HF_HOME", "value": "/data/huggingface"},
                         {
                             "name": "HF_TOKEN",
