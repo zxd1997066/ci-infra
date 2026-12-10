@@ -4,6 +4,7 @@ from constants import DeviceType
 from plugin.analytics import get_buildkite_analytics_token_env
 from plugin.hf_token import get_hf_readonly_token_env
 from step import Step
+from utils_lib.docker_utils import XPU_KERNEL_NIGHTLY_TAG_SUFFIX
 
 HF_HOME = "/root/.cache/huggingface"
 
@@ -384,6 +385,10 @@ def get_k8s_plugin(step: Step, image: str):
         pod_spec = plugin["kubernetes"]["podSpec"]
         pod_spec["resourceClaims"][0]["resourceClaimTemplateName"] = f"b70-{num_gpus}"
         pod_spec["containers"][0]["image"] = image
+        if image.endswith(XPU_KERNEL_NIGHTLY_TAG_SUFFIX):
+            # A retried image build re-pushes the same tag with the newest
+            # wheel; make retried test jobs pull it instead of a node's cache.
+            pod_spec["containers"][0]["imagePullPolicy"] = "Always"
         resources = pod_spec["containers"][0]["resources"]
         resources["requests"] = {
             "cpu": str(INTEL_CPU_REQUEST_PER_GPU * num_gpus),
