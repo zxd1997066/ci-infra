@@ -1679,6 +1679,12 @@ def convert_group_step_to_buildkite_step(
                     buildkite_step.artifact_paths,
                     [runtime_shard.COVERAGE_ARTIFACT_PATH],
                 )
+            elif (
+                step.device in (DeviceType.INTEL_GPU, DeviceType.INTEL_GPU_K8S)
+                and step.parallelism and step.parallelism > 1
+                and "%N" not in step.label and "%n" not in step.label
+            ):
+                buildkite_step.label = f"{step.label} Shard %N/%t"
             if include_step:
                 group_steps_list.append(buildkite_step)
 
