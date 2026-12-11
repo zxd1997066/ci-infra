@@ -4,6 +4,10 @@ import re
 from typing import Tuple
 from global_config import get_global_config
 
+# Appended to <registry>/<repo>:<commit>. Buildkite interpolates the build ID
+# at pipeline upload, so every step of one build gets the same tag.
+XPU_KERNEL_NIGHTLY_TAG_SUFFIX = "-kernel-nightly-${BUILDKITE_BUILD_ID}-xpu"
+
 
 def get_image(cpu: bool = False, arm64: bool = False, xpu: bool = False) -> str:
     global_config = get_global_config()
@@ -29,7 +33,13 @@ def get_image(cpu: bool = False, arm64: bool = False, xpu: bool = False) -> str:
     if arm64:
         image = f"{image}-arm64"
     if xpu:
-        image = f"{image}-xpu"
+        if global_config.get("xpu_kernel_nightly") == "1":
+            # Must match the tag image_build_xpu.sh pushes in kernel-nightly
+            # mode. It is per build so a nightly image never overwrites the
+            # regular <commit>-xpu image that PR builds use.
+            image = f"{image}{XPU_KERNEL_NIGHTLY_TAG_SUFFIX}"
+        else:
+            image = f"{image}-xpu"
     return image
 
 

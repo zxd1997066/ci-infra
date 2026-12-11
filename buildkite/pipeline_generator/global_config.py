@@ -28,6 +28,9 @@ class GlobalConfig(TypedDict):
     nightly: Optional[str] = "0"
     torch_nightly: Optional[str] = "0"
     aiter_nightly: Optional[str] = "0"
+    # vLLM's image_build_xpu.sh builds the XPU image against the nightly
+    # vllm-xpu-kernels wheel and pushes it under a per-build tag.
+    xpu_kernel_nightly: Optional[str] = "0"
     run_all: bool = False
     # run_all comes only from cuda_only_run_all_patterns files: AMD steps skip it.
     cuda_only_run_all: bool = False
@@ -93,6 +96,7 @@ def init_global_config(pipeline_config_path: str):
         nightly=os.getenv("NIGHTLY", "0"),
         torch_nightly=os.getenv("TORCH_NIGHTLY", "0"),
         aiter_nightly=os.getenv("AITER_NIGHTLY", "0"),
+        xpu_kernel_nightly=os.getenv("VLLM_XPU_KERNEL_NIGHTLY", "0"),
         run_all=run_all,
         cuda_only_run_all=run_all
         and not _should_run_all(

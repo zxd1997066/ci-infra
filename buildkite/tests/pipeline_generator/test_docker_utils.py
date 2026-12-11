@@ -54,3 +54,31 @@ def test_get_image_arm64_cpu_matches_the_arm64_cpu_build(monkeypatch):
         docker_utils.get_image(cpu=True, arm64=True)
         == "example.com/vllm/vllm-ci-test-repo:$BUILDKITE_COMMIT-arm64-cpu"
     )
+
+
+def test_get_image_xpu_kernel_nightly_uses_per_build_tag(monkeypatch):
+    monkeypatch.setattr(
+        docker_utils,
+        "get_global_config",
+        lambda: _cfg(branch="feature", xpu_kernel_nightly="1"),
+    )
+    # Matches the tag image_build_xpu.sh pushes when VLLM_XPU_KERNEL_NIGHTLY=1.
+    assert docker_utils.get_image(xpu=True) == (
+        "example.com/vllm/vllm-ci-test-repo:"
+        "$BUILDKITE_COMMIT-kernel-nightly-${BUILDKITE_BUILD_ID}-xpu"
+    )
+    # Non-XPU images are unaffected.
+    assert (
+        docker_utils.get_image()
+        == "example.com/vllm/vllm-ci-test-repo:$BUILDKITE_COMMIT"
+    )
+
+
+def test_get_image_xpu_without_kernel_nightly_keeps_release_tag(monkeypatch):
+    monkeypatch.setattr(
+        docker_utils, "get_global_config", lambda: _cfg(branch="feature")
+    )
+    assert (
+        docker_utils.get_image(xpu=True)
+        == "example.com/vllm/vllm-ci-test-repo:$BUILDKITE_COMMIT-xpu"
+    )

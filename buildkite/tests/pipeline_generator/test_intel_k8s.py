@@ -65,6 +65,7 @@ def test_intel_k8s_step_uses_workspace_image_and_per_gpu_resources(
         == "example.com/vllm/vllm-ci-test-repo:$BUILDKITE_COMMIT-xpu"
     )
     assert "workingDir" not in container
+    assert "imagePullPolicy" not in container
     assert "cd tests" in step.commands
     env = {entry["name"]: entry for entry in container["env"]}
     assert "PYTHONPATH" not in env
@@ -102,3 +103,18 @@ def test_intel_k8s_step_does_not_inject_nvidia_or_recording_setup(monkeypatch):
     assert "kernrec" not in commands.lower()
     assert "fnrec" not in commands.lower()
     assert step.artifact_paths is None
+
+
+def test_intel_k8s_step_uses_kernel_nightly_image(monkeypatch, fake_global_config):
+    fake_global_config["xpu_kernel_nightly"] = "1"
+    monkeypatch.setattr(docker_utils, "get_global_config", lambda: fake_global_config)
+    monkeypatch.setattr(buildkite_step, "get_image", docker_utils.get_image)
+
+    step = _render_intel_step(num_devices=1)
+
+    container = step.plugins[0]["kubernetes"]["podSpec"]["containers"][0]
+    assert container["image"] == (
+        "example.com/vllm/vllm-ci-test-repo:"
+        "$BUILDKITE_COMMIT-kernel-nightly-${BUILDKITE_BUILD_ID}-xpu"
+    )
+    assert container["imagePullPolicy"] == "Always"
