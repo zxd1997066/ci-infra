@@ -338,6 +338,10 @@ intel_gpu_k8s_plugin_template = {
                         {"name": "VLLM_TEST_DEVICE", "value": "xpu"},
                         {"name": "HF_HOME", "value": "/data/huggingface"},
                         {
+                            "name": "VLLM_ASSETS_CACHE",
+                            "value": "/data/vllm-assets",
+                        },
+                        {
                             "name": "HF_TOKEN",
                             "valueFrom": {
                                 "secretKeyRef": {
@@ -359,6 +363,10 @@ intel_gpu_k8s_plugin_template = {
                             "name": "hf-cache",
                             "mountPath": "/data/huggingface",
                         },
+                        {
+                            "name": "vllm-assets",
+                            "mountPath": "/data/vllm-assets",
+                        },
                     ],
                 },
             ],
@@ -371,6 +379,13 @@ intel_gpu_k8s_plugin_template = {
                     "name": "hf-cache",
                     "hostPath": {
                         "path": "/data/huggingface",
+                        "type": "DirectoryOrCreate",
+                    },
+                },
+                {
+                    "name": "vllm-assets",
+                    "hostPath": {
+                        "path": "/data/vllm-assets",
                         "type": "DirectoryOrCreate",
                     },
                 },
