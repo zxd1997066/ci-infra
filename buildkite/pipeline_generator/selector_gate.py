@@ -41,7 +41,7 @@ ROCm kernrec) it decided from.
 
 Python 3.9: the generator runs on the small CPU queue's python3. The selector
 needs 3.12 or later and its own dependencies, so it runs through uv from a
-shallow checkout of ci-infra at `VLLM_CI_BRANCH`, as the collect steps do,
+shallow checkout of the Intel K8s validation branch,
 under the Python that made the function record (`record_python`).
 """
 
@@ -63,7 +63,8 @@ VALID_AMD_MODES = ("off", "shadow", "on")
 logger = logging.getLogger(__name__)
 DECISION_FILE = "ci_selector_decision.json"
 RECORD_VERSION = 1
-CI_INFRA_REPO = "https://github.com/vllm-project/ci-infra.git"
+CI_INFRA_REPO = "https://github.com/zxd1997066/ci-infra.git"
+CI_INFRA_BRANCH = "xiangdong/k8s"
 RECORD_URL = (
     "https://vllm-ci-selector.s3.us-west-2.amazonaws.com/ci/{recorder}/latest.json"
 )
@@ -215,7 +216,7 @@ def base_record(global_config: Dict[str, Any], gate_mode: str) -> Dict[str, Any]
         "branch": global_config.get("branch"),
         "base": diff_base(global_config),
         "head": global_config.get("commit"),
-        "ci_infra_branch": os.getenv("VLLM_CI_BRANCH") or "main",
+        "ci_infra_branch": CI_INFRA_BRANCH,
         "changed_files": list(global_config.get("list_file_diff") or []),
         "skipped": None,
         "applied": False,
@@ -464,7 +465,6 @@ def run_ci_select(
     else:
         records["kernrec_rocm"] = None
     workdir = tempfile.mkdtemp(prefix="ci-selector-")
-    branch = os.getenv("VLLM_CI_BRANCH") or "main"
     checkout = os.path.join(workdir, "ci-infra")
     _run(
         [
@@ -474,7 +474,7 @@ def run_ci_select(
             "--depth",
             "1",
             "--branch",
-            branch,
+            CI_INFRA_BRANCH,
             CI_INFRA_REPO,
             checkout,
         ],

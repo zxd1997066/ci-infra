@@ -463,6 +463,8 @@ KNOWN_STEP_FIELDS = {
     "device",
     "gpu",
     "num_devices",
+    # Intel K8s resource placement does not gate test execution.
+    "resource_claim_template",
     "num_gpus",
     "num_nodes",
     "working_dir",

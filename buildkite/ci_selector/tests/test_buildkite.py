@@ -13,6 +13,7 @@ import pytest
 import regex as re
 from ci_selector.codemap.pipeline.buildkite import (
     _expand_mirror,
+    _parse_step,
     load_pipeline_configs,
     load_steps,
 )
@@ -357,6 +358,27 @@ def test_no_orphan_step_shaped_yaml(vllm_repo, loaded):
         "a new pipeline landed: add its config so load_pipeline_configs finds it",
         f"nothing runs it: add it to LEGACY_CI_FILES or INERT_CI_PREFIXES in {HW}",
     )
+
+
+def test_intel_resource_claim_template_does_not_force_selection(tmp_path):
+    report = LoadReport()
+    step = _parse_step(
+        {
+            "label": "Intel K8s",
+            "device": "intel_gpu_k8s",
+            "num_devices": 2,
+            "resource_claim_template": "b70-2",
+            "unknown_gate": True,
+        },
+        path=tmp_path / "intel.yaml",
+        repo=tmp_path,
+        pipeline="intel_ci",
+        group=None,
+        group_depends=[],
+        group_active=False,
+        report=report,
+    )
+    assert report.unknown_fields == {"unknown_gate": [step.step_id]}
 
 
 def _parent_step(**kw):
