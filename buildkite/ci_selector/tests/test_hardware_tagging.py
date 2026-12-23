@@ -1,8 +1,28 @@
-"""Hardware-convention tagging: which of its steps the record may drop."""
+"""Hardware-convention tagging and which steps the record may drop."""
 
-from ci_selector.codemap.step_refs import hardware_steps_held
+from unittest.mock import Mock
+
+from ci_selector.codemap.step_refs import _hardware_family_steps, hardware_steps_held
 
 AMD = {"vllm_ci:engine:amd", "vllm_ci:lora:amd"}
+
+
+def test_xpu_model_python_does_not_select_the_whole_family():
+    state = Mock()
+    for path in ("qwen3_5/xpu/model.py", "kimi_k3/xpu/ops/attn_res.py"):
+        assert _hardware_family_steps(state, f"vllm/models/{path}") == (None, set())
+
+
+def test_xpu_platform_shared_code_and_native_kernels_keep_family():
+    state = Mock()
+    steps = {"vllm_intel_ci:engine"}
+    state.family_steps.return_value = steps
+    for path in (
+        "vllm/platforms/xpu.py",
+        "vllm/models/common/xpu/ops.py",
+        "vllm/models/qwen3_5/xpu/kernel.cpp",
+    ):
+        assert _hardware_family_steps(state, path) == ("xpu", steps)
 
 
 def test_a_python_model_file_holds_nothing():

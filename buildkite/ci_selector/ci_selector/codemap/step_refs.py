@@ -57,4 +57,9 @@ def _hardware_family_steps(state: RepoState, path: str) -> tuple[str | None, set
     family = hardware.family_of_path(path)
     if not family or path.startswith(("tests/", "benchmarks/", "examples/")):
         return None, set()
+    # Route model-specific XPU Python by imports, registered keys and tests.
+    if family == "xpu" and path.endswith(".py"):
+        match path.split("/", 4):
+            case ["vllm", "models", model, "xpu", _] if model != "common":
+                return None, set()
     return family, state.family_steps(family)
