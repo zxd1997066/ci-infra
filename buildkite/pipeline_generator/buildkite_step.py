@@ -1105,8 +1105,9 @@ def _get_setup_commands(step: Step, setup_profile: SetupProfile) -> List[str]:
             return [
                 'echo "--- :intel: XPU device discovery"',
                 'if command -v xpu-smi >/dev/null 2>&1; then '
-                '(set -o pipefail; xpu-smi discovery 2>&1 | sed "/SOC UUID/Id") '
-                '|| echo "WARNING: xpu-smi discovery failed" >&2; '
+                '{ xpu-smi discovery || echo "WARNING: xpu-smi discovery failed"; } '
+                '2>&1 | sed "/SOC UUID/Id" '
+                '|| echo "WARNING: XPU discovery output filter failed" >&2; '
                 'else echo "WARNING: xpu-smi is not installed" >&2; fi',
             ]
         return []
